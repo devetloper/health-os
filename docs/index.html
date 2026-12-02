@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0F7B5F">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Health OS">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="stylesheet" href="style.css">
+<title>Health OS</title>
+</head>
+<body>
+<header>
+  <h1 id="title">오늘</h1>
+  <span class="sync" id="sync"></span>
+</header>
+
+<main>
+  <!-- 오늘 -->
+  <section class="view active" id="v-today">
+    <div class="card" id="c-coach"><h2>오늘의 훈련</h2><div id="coach-body" class="muted">코칭 데이터가 아직 없어요.</div></div>
+    <div class="grid2">
+      <div class="card"><h2>트렌드 체중</h2><div class="big" id="t-weight">–</div><div class="muted" id="t-weight-sub"></div></div>
+      <div class="card"><h2>지난밤 수면</h2><div class="big" id="t-sleep">–</div><div class="muted" id="t-sleep-sub"></div></div>
+    </div>
+    <div style="height:12px"></div>
+    <div class="card"><h2>오늘 단백질</h2><div class="big" id="t-protein">–</div><div class="bar"><i id="t-protein-bar" style="width:0"></i></div><div class="muted" id="t-protein-sub"></div></div>
+    <div class="card"><h2>음주 점수 (최근 7일)</h2><div class="big" id="t-alc">–</div><div class="muted" id="t-alc-sub"></div></div>
+    <div class="card"><h2>오늘 기록할 것</h2><ul class="todo" id="t-todo"></ul></div>
+  </section>
+
+  <!-- 기록 -->
+  <section class="view" id="v-log">
+    <div class="seg" id="log-seg">
+      <button data-f="food" class="on">식단</button><button data-f="weight">체중</button><button data-f="alcohol">음주</button>
+      <button data-f="caffeine">카페인</button><button data-f="condition">컨디션</button><button data-f="workout">운동</button>
+    </div>
+
+    <form class="card logf" id="f-food">
+      <label>끼니</label>
+      <div class="chips" data-name="meal"><button type="button" class="chip">아침</button><button type="button" class="chip">점심</button><button type="button" class="chip">저녁</button><button type="button" class="chip">간식</button></div>
+      <label>사진</label>
+      <label for="food-photo" class="photo-btn" id="photo-btn">사진 찍기 · 앨범에서 고르기</label>
+      <input type="file" accept="image/*" id="food-photo" hidden>
+      <img class="photo-prev" id="food-prev" alt="">
+      <label>한 줄 메모 (선택)</label>
+      <input name="memo" placeholder="예: 구내식당 제육덮밥, 밥 반 공기">
+      <button class="primary" type="submit">저장</button>
+      <p class="hint">칼로리·단백질은 매일 정해진 시간에 Claude가 추정해서 채워요.</p>
+      <details style="margin-top:14px"><summary>단골 메뉴로 빠르게 기록</summary>
+        <div id="lib-list" class="chips" style="margin-top:10px"></div>
+        <label>양</label>
+        <div class="chips" data-name="portion"><button type="button" class="chip">반</button><button type="button" class="chip on">보통</button><button type="button" class="chip">많이</button></div>
+        <button class="primary" type="button" id="lib-save">단골 메뉴로 저장</button>
+      </details>
+    </form>
+
+    <form class="card logf" id="f-weight" hidden>
+      <label>체중 (kg)</label><input name="weight_kg" type="number" step="0.1" inputmode="decimal" required>
+      <details style="margin-top:12px"><summary>주 1회 측정 (선택)</summary>
+        <label>허리둘레 (cm, 배꼽 높이)</label><input name="waist_cm" type="number" step="0.1" inputmode="decimal">
+        <label>목둘레 (cm)</label><input name="neck_cm" type="number" step="0.1" inputmode="decimal">
+        <label>인바디 체지방률 (%)</label><input name="inbody_fat_pct" type="number" step="0.1" inputmode="decimal">
+      </details>
+      <button class="primary" type="submit">저장</button>
+      <p class="hint">아침 화장실 다녀온 뒤, 식사 전에 재면 매일 비교하기 좋아요.</p>
+    </form>
+
+    <form class="card logf" id="f-alcohol" hidden>
+      <label>종류</label><div class="preset-grid" id="alc-presets"></div>
+      <div class="row" style="margin-top:12px">
+        <div style="flex:1"><label>용량 (ml)</label><input name="volume_ml" type="number" inputmode="decimal"></div>
+        <div style="flex:1"><label>도수 (%)</label><input name="abv_pct" type="number" step="0.1" inputmode="decimal"></div>
+      </div>
+      <label>개수</label>
+      <div class="stepper"><button type="button" id="alc-minus">−</button><b id="alc-count">1</b><button type="button" id="alc-plus">+</button></div>
+      <label>상황</label>
+      <div class="chips" data-name="context_tag"><button type="button" class="chip">회식</button><button type="button" class="chip">약속</button><button type="button" class="chip">집</button><button type="button" class="chip">기타</button></div>
+      <div class="muted" id="alc-calc" style="margin-top:10px"></div>
+      <button class="primary" type="submit">저장</button>
+      <p class="hint">도수는 제품마다 달라요. 기본값은 대략적인 값이니 필요하면 고쳐 주세요.</p>
+    </form>
+
+    <form class="card logf" id="f-caffeine" hidden>
+      <label>종류</label><div class="preset-grid" id="caf-presets"></div>
+      <label>카페인 (mg)</label><input name="mg" type="number" inputmode="numeric">
+      <button class="primary" type="submit">저장</button>
+      <p class="hint">mg 기본값은 대략적인 추정이에요. 매장·크기에 따라 차이가 커요.</p>
+    </form>
+
+    <form class="card logf" id="f-condition" hidden>
+      <label>에너지</label><div class="scale" data-name="energy"></div>
+      <label>기분</label><div class="scale" data-name="mood"></div>
+      <label>스트레스 (5 = 높음)</label><div class="scale" data-name="stress"></div>
+      <label>지난밤 수면 체감</label><div class="scale" data-name="sleep_quality"></div>
+      <label>증상</label>
+      <div class="chips multi" data-name="symptoms"><button type="button" class="chip">두통</button><button type="button" class="chip">소화불량</button><button type="button" class="chip">근육통</button><button type="button" class="chip">관절 통증</button><button type="button" class="chip">피로</button><button type="button" class="chip">감기 기운</button></div>
+      <label>오늘 상황</label>
+      <div class="chips multi" data-name="tags"><button type="button" class="chip">당직</button><button type="button" class="chip">바쁜 날</button><button type="button" class="chip">회식</button><button type="button" class="chip">휴무</button><button type="button" class="chip">여행</button></div>
+      <label>메모</label><textarea name="note"></textarea>
+      <button class="primary" type="submit">저장</button>
+    </form>
+
+    <form class="card logf" id="f-workout" hidden>
+      <label>종류</label>
+      <div class="chips" data-name="type"><button type="button" class="chip">러닝</button><button type="button" class="chip">수영</button><button type="button" class="chip">근력</button><button type="button" class="chip">스쿼시</button><button type="button" class="chip">등산</button><button type="button" class="chip">기타</button></div>
+      <div class="row">
+        <div style="flex:1"><label>시간 (분)</label><input name="duration_min" type="number" inputmode="numeric"></div>
+        <div style="flex:1"><label>거리 (km)</label><input name="distance_km" type="number" step="0.01" inputmode="decimal"></div>
+      </div>
+      <div class="row">
+        <div style="flex:1"><label>평균 심박</label><input name="avg_hr" type="number" inputmode="numeric"></div>
+        <div style="flex:1"><label>체감 강도 (1–10)</label><input name="rpe" type="number" min="1" max="10" inputmode="numeric"></div>
+      </div>
+      <label>메모 (통증, 세트, 느낌)</label><textarea name="note"></textarea>
+      <button class="primary" type="submit">저장</button>
+      <p class="hint">애플워치 기록은 단축어로 자동으로 들어와요. 여기서는 워치가 모르는 내용을 보태 주세요.</p>
+    </form>
+
+    <div class="card"><h2>오늘 기록</h2><div id="today-list" class="muted">없음</div></div>
+  </section>
+
+  <!-- 추세 -->
+  <section class="view" id="v-trend">
+    <div class="seg" id="range-seg"><button data-d="7">7일</button><button data-d="30" class="on">30일</button><button data-d="90">90일</button></div>
+    <div class="card"><h2>체중</h2><svg class="chart" id="ch-weight"></svg>
+      <div class="legend"><span><i style="background:var(--sub)"></i>측정값</span><span><i style="background:var(--accent)"></i>트렌드</span></div></div>
+    <div class="card"><h2>수면 (시간)</h2><svg class="chart" id="ch-sleep"></svg></div>
+    <div class="card"><h2>안정 심박수 (bpm)</h2><svg class="chart" id="ch-rhr"></svg></div>
+    <div class="card"><h2>주간 알코올 (g)</h2><svg class="chart" id="ch-alc"></svg><div class="muted" id="ch-alc-sub"></div></div>
+    <div class="card"><h2>단백질 (g/일)</h2><svg class="chart" id="ch-protein"></svg><div class="muted">분석이 끝난 식사만 합산돼요.</div></div>
+  </section>
+
+  <!-- 설정 -->
+  <section class="view" id="v-settings">
+    <form class="card" id="f-settings">
+      <h2>서버 연결</h2>
+      <label>웹 앱 URL</label><input name="url" placeholder="https://script.google.com/macros/s/.../exec">
+      <label>토큰</label><input name="token" type="password" autocomplete="off">
+      <h2 style="margin-top:18px">개인 설정 (이 기기에만 저장)</h2>
+      <label>주간 알코올 예산 (g)</label><input name="alc_budget" type="number" inputmode="numeric" placeholder="예: 100">
+      <label>폭음 기준 (하루 g)</label><input name="binge_g" type="number" inputmode="numeric" placeholder="60">
+      <label>단백질 목표 (g/kg/일)</label><input name="protein_gkg" type="number" step="0.1" inputmode="decimal" placeholder="1.6">
+      <button class="primary" type="submit">저장하고 연결 확인</button>
+      <p class="hint" id="set-status"></p>
+    </form>
+    <div class="card"><h2>음주 점수 계산 방식</h2>
+      <div class="muted">최근 7일 기준, 100점 만점.<br>
+      총량 40점: 주간 예산 이하면 만점, 초과분이 예산만큼 쌓이면 0점.<br>
+      금주일 30점: 7일 중 마시지 않은 날 비율.<br>
+      폭음 20점: 폭음 기준 이상 마신 날 0일 20점, 1일 10점, 2일 이상 0점.<br>
+      추세 10점: 직전 3주 주평균보다 줄면 높아짐.<br>
+      알코올 g = 용량(ml) × 도수 ÷ 100 × 0.789</div></div>
+    <div class="card"><h2>대기 중인 기록</h2><div class="muted" id="queue-info"></div><button type="button" id="flush">지금 다시 보내기</button></div>
+  </section>
+</main>
+
+<nav class="tabs">
+  <button data-v="today" class="on"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg>오늘</button>
+  <button data-v="log"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>기록</button>
+  <button data-v="trend"><svg viewBox="0 0 24 24"><path d="M4 18l5-6 4 3 7-9"/></svg>추세</button>
+  <button data-v="settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/></svg>설정</button>
+</nav>
+<div class="toast" id="toast"></div>
+
+<script src="metrics.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
